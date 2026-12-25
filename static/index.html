@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StemLab RX — Music Rebalance Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2313161a'/%3E%3Crect x='5' y='16' width='4' height='10' rx='1' fill='%232cb8e8'/%3E%3Crect x='11' y='8' width='4' height='18' rx='1' fill='%23f5a623'/%3E%3Crect x='17' y='12' width='4' height='14' rx='1' fill='%232cb8e8'/%3E%3Crect x='23' y='6' width='4' height='20' rx='1' fill='%23f5a623'/%3E%3C/svg%3E" />
+  <meta name="description" content="Aplikasi AI Music Rebalance & Stem Separation bergaya iZotope RX untuk memisahkan vokal, bass, drum, gitar, dan piano secara real-time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Studio Header -->
+    <header class="studio-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <h1>StemLab RX</h1>
+          <span class="brand-subtitle">Music Rebalance</span>
+        </div>
+      </div>
+
+      <div class="session-meta" id="sessionMeta">
+        <span class="track-name" id="trackName">Belum ada audio dimuat</span>
+        <span class="track-specs" id="trackSpecs">44.1 kHz · Stereo</span>
+      </div>
+
+      <div class="header-actions">
+        <input type="file" id="audioFileInput" class="sr-file-input" accept="audio/*,video/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.webm,.mp4,.aiff,.wma" />
+        <label for="audioFileInput" class="btn btn-secondary" id="btnImportAudio" role="button" tabindex="0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import Audio
+        </label>
+        <button type="button" class="btn btn-ghost" id="btnLoadDemo">
+          Load Demo
+        </button>
+        <button type="button" class="btn btn-primary" id="btnOpenRender" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Render &amp; Export
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-workspace">
+      <!-- Spectral & Waveform Viewport Section -->
+      <section class="viewport-rack" aria-label="Spectral and Waveform Display">
+        <div class="viewport-toolbar">
+          <div class="segmented-control" role="group" aria-label="Display Mode">
+            <button type="button" class="seg-btn active" id="viewCombined" data-view="combined">Spectrogram + Wave</button>
+            <button type="button" class="seg-btn" id="viewSpectrogram" data-view="spectrogram">Spectrogram</button>
+            <button type="button" class="seg-btn" id="viewWaveform" data-view="waveform">Waveform</button>
+          </div>
+
+          <div class="loop-controls">
+            <span class="toolbar-label">A-B Loop</span>
+            <button type="button" class="mini-btn" id="btnSetLoopA" title="Tandai titik mulai loop di playhead" disabled>Set A</button>
+            <button type="button" class="mini-btn" id="btnSetLoopB" title="Tandai titik akhir loop di playhead" disabled>Set B</button>
+            <button type="button" class="mini-btn" id="btnToggleLoop" title="Aktifkan/matikan loop" disabled>Loop Off</button>
+            <button type="button" class="mini-btn" id="btnClearLoop" title="Reset loop" disabled>Clear</button>
+          </div>
+
+          <div class="ab-compare-group">
+            <span class="toolbar-label">Monitor</span>
+            <div class="segmented-control" role="group" aria-label="A/B Compare">
+              <button type="button" class="seg-btn active" id="btnMonitorRebalanced" disabled>Rebalanced</button>
+              <button type="button" class="seg-btn" id="btnMonitorOriginal" disabled>Original (A/B)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="viewport-body">
+          <div class="spectral-stage" id="spectralStage">
+            <canvas id="spectralCanvas"></canvas>
+
+            <!-- Empty / Dropzone Overlay -->
+            <div class="dropzone-overlay" id="dropzoneOverlay">
+              <div class="dropzone-inner">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
+                <h2>Drop file audio ke sini untuk memulai</h2>
+                <p>Mendukung MP3, WAV, FLAC, M4A, OGG, atau MP4 (hingga 150 MB). Semua pemisahan diproses secara lokal dengan AI HTDemucs.</p>
+                <div class="dropzone-actions">
+                  <label for="audioFileInput" class="btn btn-primary" id="btnDropBrowse" role="button" tabindex="0">Pilih File Audio</label>
+                  <button type="button" class="btn btn-secondary" id="btnDropDemo">Coba Demo 16 Detik (Am · 120 BPM)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Master Stereo Output Peak Meter -->
+          <aside class="master-meter-panel" aria-label="Master Output Level Meter">
+            <div class="meter-header">OUT</div>
+            <div class="meter-bars-wrap">
+              <div class="meter-scale" aria-hidden="true">
+                <span>0</span>
+                <span>-6</span>
+                <span>-12</span>
+                <span>-24</span>
+                <span>-48</span>
+              </div>
+              <div class="meter-channel">
+                <div class="meter-track">
+                  <div class="meter-fill" id="masterMeterL"></div>
+                  <div class="meter-peak" id="masterPeakL"></div>
+                </div>
+                <span class="ch-label">L</span>
+              </div>
+              <div class="meter-channel">
+                <div class="meter-track">
+                  <div class="meter-fill" id="masterMeterR"></div>
+                  <div class="meter-peak" id="masterPeakR"></div>
+                </div>
+                <span class="ch-label">R</span>
+              </div>
+            </div>
+            <div class="meter-readout" id="masterPeakReadout">-∞ dB</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Transport & AI Separation Engine Bar -->
+      <section class="transport-bar" aria-label="Playback Transport and Separation Engine">
+        <div class="transport-left">
+          <div class="transport-buttons">
+            <button type="button" class="icon-btn" id="btnRewind" title="Kembali ke awal" disabled aria-label="Rewind">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16"/></svg>
+            </button>
+            <button type="button" class="icon-btn play-btn" id="btnPlayPause" title="Play / Pause (Space)" disabled aria-label="Play or Pause">
+              <svg id="iconPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="iconPause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btnStop" title="Stop" disabled aria-label="Stop">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>
+            </button>
+          </div>
+
+          <div class="timecode-box">
+            <span class="timecode-current" id="timeCurrent">00:00.00</span>
+            <span class="timecode-sep">/</span>
+            <span class="timecode-total" id="timeTotal">00:00.00</span>
+          </div>
+        </div>
+
+        <div class="separation-controls">
+          <div class="model-select-group">
+            <label for="modelSelect">AI Engine</label>
+            <select id="modelSelect" class="studio-select">
+              <option value="htdemucs">HTDemucs · 4-Stem RX Mode (Cepat)</option>
+              <option value="htdemucs_6s">HTDemucs 6s · 6-Stem Pro (+Guitar &amp; Piano)</option>
+              <option value="htdemucs_ft">HTDemucs FT · 4-Stem Studio HQ (Lambat)</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-amber" id="btnSeparate" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+            Separate Stems
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Separation Status / Progress Strip -->
+      <div class="status-strip" id="statusStrip" role="status" aria-live="polite">
+        <div class="status-info">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">Siap. Muat file audio atau klik "Load Demo" untuk mencoba Music Rebalance.</span>
+        </div>
+        <div class="status-right">
+          <div class="progress-track" id="progressTrack" hidden>
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="status-pct" id="statusPct"></span>
+          <span class="device-tag" id="deviceTag">CPU</span>
+        </div>
+      </div>
+
+      <!-- Music Rebalance Mixer Console -->
+      <section class="rebalance-console" aria-label="Music Rebalance Stem Mixer">
+        <div class="console-header">
+          <div class="console-title-group">
+            <h2>Music Rebalance</h2>
+            <span class="console-hint">Geser fader secara real-time saat diputar · Double-click nilai dB untuk reset 0.0 dB</span>
+          </div>
+
+          <div class="presets-bar" id="presetsBar" aria-label="Quick Mix Presets">
+            <button type="button" class="preset-btn" data-preset="reset" disabled>Reset 0 dB</button>
+            <button type="button" class="preset-btn" data-preset="no_guitar" disabled>Remove Guitar</button>
+            <button type="button" class="preset-btn" data-preset="karaoke" disabled>Karaoke (-Vocals)</button>
+            <button type="button" class="preset-btn" data-preset="drumless" disabled>Drumless</button>
+            <button type="button" class="preset-btn" data-preset="bassless" disabled>Bassless</button>
+            <button type="button" class="preset-btn" data-preset="acapella" disabled>Vocals Only</button>
+          </div>
+        </div>
+
+        <div class="mixer-rack">
+          <!-- Dynamic Stem Strips Container -->
+          <div class="stems-grid" id="stemsGrid">
+            <!-- Populated dynamically with 4 or 6 stem strips -->
+          </div>
+
+          <!-- Dedicated Master Strip -->
+          <div class="channel-strip master-strip" id="masterStrip">
+            <div class="strip-head">
+              <div class="strip-name">Master</div>
+              <div class="strip-role">Output Bus</div>
+            </div>
+
+            <div class="master-toggles">
+              <button type="button" class="toggle-chip active" id="btnLimiterToggle" title="Cegah clipping saat menaikkan volume stem">
+                Soft Limiter: ON
+              </button>
+              <button type="button" class="toggle-chip" id="btnBypassToggle" disabled title="Bandingkan langsung dengan lagu asli">
+                Bypass: OFF
+              </button>
+            </div>
+
+            <div class="fader-assembly">
+              <div class="fader-scale" aria-hidden="true">
+                <span>+12</span>
+                <span>+6</span>
+                <span>0</span>
+                <span>-6</span>
+                <span>-12</span>
+                <span>-24</span>
+              </div>
+              <div class="fader-slot">
+                <input
+                  type="range"
+                  id="masterFader"
+                  class="vertical-fader"
+                  min="-24"
+                  max="12"
+                  step="0.5"
+                  value="0"
+                  aria-label="Master Gain dB"
+                />
+              </div>
+            </div>
+
+            <div class="db-readout" id="masterDbReadout" title="Double-click untuk reset 0.0 dB">0.0 dB</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Render & Export Modal -->
+  <div class="modal-backdrop" id="renderModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="renderModalTitle">
+      <div class="modal-header">
+        <h3 id="renderModalTitle">Render &amp; Export Mix</h3>
+        <button type="button" class="modal-close" id="btnCloseRender" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="export-summary" id="exportSummary"></div>
+
+        <div class="form-field">
+          <label for="exportFormat">Format Output</label>
+          <select id="exportFormat" class="studio-select full-width">
+            <option value="wav16">WAV 16-bit PCM (Lossless — Rekomendasi)</option>
+            <option value="wav24">WAV 24-bit PCM (Studio Master)</option>
+            <option value="mp3">MP3 320 kbps (Siap Cover / Sosmed)</option>
+            <option value="zip">Semua Stem Terpisah (.ZIP berisi WAV per instrumen)</option>
+          </select>
+        </div>
+
+        <div class="checkbox-row">
+          <label class="studio-checkbox">
+            <input type="checkbox" id="exportLimiter" checked />
+            <span>Aktifkan Soft Limiter (cegah distorsi/clipping)</span>
+          </label>
+          <label class="studio-checkbox">
+            <input type="checkbox" id="exportNormalize" />
+            <span>Peak Normalize ke -0.5 dBFS</span>
+          </label>
+        </div>
+
+        <div class="render-result" id="renderResult" hidden>
+          <div class="render-result-info">
+            <strong id="renderFileName"></strong>
+            <span id="renderFileMeta"></span>
+          </div>
+          <a id="renderDownloadLink" class="btn btn-primary" download>Download File</a>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnCancelRender">Batal</button>
+        <button type="button" class="btn btn-amber" id="btnStartRender">Render Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
