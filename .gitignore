@@ -21,10 +21,17 @@ workspace_jobs/
 # Secrets & environment files
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.crt
 *.secret
+
+# Node / Next.js build artifacts
+node_modules/
+.next/
+out/
+next-env.d.ts
 
 # OS / Editor files
 .DS_Store
