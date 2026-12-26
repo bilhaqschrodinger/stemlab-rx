@@ -8,6 +8,7 @@ import { SpectralVisualizer, drawMiniStemWaveform, formatTimecode } from "/stati
 
 const STEM_META_DEFAULTS = {
   vocals: { label: "Vocals", role: "Lead & Backing", color: "#2cb8e8" },
+  instrumental: { label: "Instrumental", role: "Piano, Guitar, Drums, Bass", color: "#4cc38a" },
   bass: { label: "Bass", role: "Sub & Electric Bass", color: "#4cc38a" },
   drums: { label: "Percussion", role: "Kick, Snare, Hats", color: "#f5a623" },
   guitar: { label: "Guitar", role: "Electric & Acoustic", color: "#e56b55" },
@@ -16,6 +17,11 @@ const STEM_META_DEFAULTS = {
 };
 
 const MODEL_STEM_PREVIEW = {
+  mel_roformer_ensemble: ["vocals", "instrumental"],
+  mel_roformer_inst_v2: ["vocals", "instrumental"],
+  mel_roformer_duality_v2: ["vocals", "instrumental"],
+  mel_roformer_inst: ["vocals", "instrumental"],
+  bs_roformer: ["vocals", "instrumental"],
   htdemucs: ["vocals", "bass", "drums", "other"],
   htdemucs_6s: ["vocals", "bass", "drums", "guitar", "piano", "other"],
   htdemucs_ft: ["vocals", "bass", "drums", "other"],
@@ -53,6 +59,7 @@ const el = {
   timeTotal: document.getElementById("timeTotal"),
 
   modelSelect: document.getElementById("modelSelect"),
+  qualitySelect: document.getElementById("qualitySelect"),
   btnSeparate: document.getElementById("btnSeparate"),
 
   statusDot: document.getElementById("statusDot"),
@@ -441,10 +448,11 @@ async function startSeparation() {
   setStatus("working", `Memulai pemisahan AI dengan ${modelId}...`, 3);
 
   try {
+    const qualityShifts = parseInt(el.qualitySelect?.value ?? "1", 10);
     const res = await fetch(`/api/jobs/${currentJob.job_id}/separate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model_id: modelId, shifts: modelId === "htdemucs_ft" ? 1 : 0 }),
+      body: JSON.stringify({ model_id: modelId, shifts: Number.isNaN(qualityShifts) ? 1 : qualityShifts }),
     });
     const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.detail || "Gagal memulai pemisahan.");
@@ -750,12 +758,17 @@ el.btnStartRender.addEventListener("click", runServerRender);
 
 // Initial boot
 async function boot() {
-  renderStemStrips(MODEL_STEM_PREVIEW.htdemucs, true);
+  const initialPreview = MODEL_STEM_PREVIEW[el.modelSelect.value] || MODEL_STEM_PREVIEW.htdemucs;
+  renderStemStrips(initialPreview, true);
   requestAnimationFrame(animationLoop);
   try {
     const res = await fetch("/api/health");
     const info = await res.json();
-    el.deviceTag.textContent = (info.device || "cpu").toUpperCase();
+    const dev = (info.device || "cpu").toUpperCase();
+    const gpuShort = info.gpu_name && info.device === "cuda"
+      ? info.gpu_name.replace(/NVIDIA GeForce\s*/i, "").replace(/\s*Laptop GPU/i, "")
+      : "";
+    el.deviceTag.textContent = gpuShort ? `${dev} · ${gpuShort}` : dev;
   } catch (_) {
     setStatus("error", "Backend belum merespons.");
   }

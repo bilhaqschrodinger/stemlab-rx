@@ -151,9 +151,23 @@
           <div class="model-select-group">
             <label for="modelSelect">AI Engine</label>
             <select id="modelSelect" class="studio-select">
+              <option value="mel_roformer_ensemble">Ensemble Studio · Inst V1E + Inst V2 (Piano Paling Bersih)</option>
+              <option value="mel_roformer_inst_v2">Mel-Band RoFormer Inst V2 · Piano/Instrumental Pro (2-Stem)</option>
+              <option value="mel_roformer_duality_v2">Mel-Band RoFormer Duality V2 · Fase Natural (2-Stem)</option>
+              <option value="mel_roformer_inst">Mel-Band RoFormer Inst V1E · Piano Anti-Fals (2-Stem)</option>
+              <option value="bs_roformer">BS-RoFormer 1297 · Vocal-First Ultra-Clean (2-Stem)</option>
+              <option value="htdemucs_ft">HTDemucs FT · 4-Stem Studio HQ</option>
               <option value="htdemucs">HTDemucs · 4-Stem RX Mode (Cepat)</option>
-              <option value="htdemucs_6s">HTDemucs 6s · 6-Stem Pro (+Guitar &amp; Piano)</option>
-              <option value="htdemucs_ft">HTDemucs FT · 4-Stem Studio HQ (Lambat)</option>
+              <option value="htdemucs_6s">HTDemucs 6s · 6-Stem (+Guitar &amp; Piano)</option>
+            </select>
+          </div>
+
+          <div class="model-select-group">
+            <label for="qualitySelect">Quality</label>
+            <select id="qualitySelect" class="studio-select" title="Semakin tinggi semakin bersih (sedikit lebih lama)">
+              <option value="0">Cepat</option>
+              <option value="1" selected>Bersih</option>
+              <option value="2">Studio HQ</option>
             </select>
           </div>
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hmac
+import os
 import re
 import shutil
 import threading
@@ -15,7 +17,7 @@ from typing import Dict, List, Optional
 import soundfile as sf
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -28,7 +30,7 @@ from backend.audio_utils import (
     render_rebalanced_mix,
     save_wav,
 )
-from backend.separator import AVAILABLE_MODELS, get_compute_device, separate_audio_file
+from backend.separator import AVAILABLE_MODELS, get_compute_device, get_compute_device_name, separate_audio_file
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT_DIR / "static"
@@ -99,8 +101,8 @@ JOBS_LOCK = threading.Lock()
 
 
 class SeparateRequest(BaseModel):
-    model_id: str = Field(default="htdemucs", description="Demucs model identifier")
-    shifts: int = Field(default=0, ge=0, le=2, description="Random time-shift augmentation passes")
+    model_id: str = Field(default="htdemucs", description="Separation model identifier")
+    shifts: int = Field(default=1, ge=0, le=2, description="Quality passes (Demucs shifts / RoFormer overlap)")
 
 
 class RenderRequest(BaseModel):
@@ -113,19 +115,58 @@ class RenderRequest(BaseModel):
     format: str = Field(default="wav16", pattern="^(wav16|wav24|mp3|zip)$")
 
 
-app = FastAPI(title="StemLab RX — Music Rebalance Studio", version="1.0.0")
+app = FastAPI(title="StemLab RX — Music Rebalance Studio", version="1.1.0")
 
-# Restrict CORS to local loopback origins only (prevents cross-site access from external websites)
+# Optional token gate for remote tunnel sessions (e.g. Google Colab). Empty = local-only mode.
+_ACCESS_TOKEN = os.environ.get("STEMLAB_ACCESS_TOKEN", "").strip()
+_ALLOW_TUNNEL_CORS = os.environ.get("STEMLAB_ALLOW_TUNNEL", "").strip() == "1"
+
+# Restrict CORS to local loopback origins by default; allow trycloudflare only when explicitly enabled
+_CORS_REGEX = (
+    r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-z0-9-]+\.trycloudflare\.com$"
+    if _ALLOW_TUNNEL_CORS
+    else r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=_CORS_REGEX,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-StemLab-Token"],
 )
 
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
+    if _ACCESS_TOKEN:
+        query_tok = request.query_params.get("token", "")
+        cookie_tok = request.cookies.get("stemlab_token", "")
+        header_tok = request.headers.get("X-StemLab-Token", "")
+
+        if query_tok and hmac.compare_digest(query_tok, _ACCESS_TOKEN):
+            resp = RedirectResponse(url=request.url.path or "/", status_code=302)
+            resp.set_cookie(
+                key="stemlab_token",
+                value=_ACCESS_TOKEN,
+                httponly=True,
+                samesite="lax",
+                secure=(request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"),
+                max_age=43200,
+            )
+            resp.headers["X-Content-Type-Options"] = "nosniff"
+            resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+            resp.headers["Referrer-Policy"] = "no-referrer"
+            return resp
+
+        authed = (
+            (cookie_tok and hmac.compare_digest(cookie_tok, _ACCESS_TOKEN))
+            or (header_tok and hmac.compare_digest(header_tok, _ACCESS_TOKEN))
+        )
+        if not authed:
+            return JSONResponse(
+                {"detail": "Akses dibatasi. Buka link lengkap dengan ?token=... dari sesi Colab kamu."},
+                status_code=401,
+            )
+
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
@@ -149,6 +190,7 @@ def api_health():
     return {
         "status": "ok",
         "device": get_compute_device(),
+        "gpu_name": get_compute_device_name(),
         "ffmpeg": shutil.which("ffmpeg") is not None,
         "models": [
             {
