@@ -309,19 +309,23 @@ def _run_single_roformer_pass(
         if not p.is_absolute():
             p = tmp_dir / p
         low = p.name.lower()
-        if "(instrumental)" in low and "no_instrumental" not in low and "no instrumental" not in low:
+        if (
+            "(instrumental)" in low
+            and "no_instrumental" not in low
+            and "no instrumental" not in low
+        ) or "(no_vocals)" in low or "(no vocals)" in low:
             mapped["instrumental"] = p
         elif (
             "(vocals)" in low
             or "(vocal)" in low
-            or "(other)" in low
-            or "no_instrumental" in low
-            or "no instrumental" in low
+            or "(no_instrumental)" in low
+            or "(no instrumental)" in low
         ):
             mapped["vocals"] = p
         elif "vocal" in low and "no_vocal" not in low and "no vocal" not in low and "instrumental" not in low:
             mapped["vocals"] = p
         else:
+            # e.g. "(other)" -> assigned automatically to whichever slot is still missing
             unmatched.append(p)
 
     for p in unmatched:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import os
 import re
 import shutil
@@ -331,6 +332,7 @@ def api_separate(job_id: str, req: SeparateRequest):
                 job.elapsed_sec = result["elapsed_sec"]
                 job.message = f"Selesai ({result['elapsed_sec']}s) — atur slider fader di bawah secara real-time."
         except Exception:
+            logging.exception("Stem separation failed for job %s", job.job_id)
             with JOBS_LOCK:
                 job.status = "error"
                 job.stage = "error"
