@@ -8,7 +8,7 @@
   <meta name="description" content="Aplikasi AI Music Rebalance & Stem Separation bergaya iZotope RX untuk memisahkan vokal, bass, drum, gitar, dan piano secara real-time." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -83,8 +83,8 @@
                 <div class="dropzone-icon" aria-hidden="true">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                 </div>
-                <h2>Drop file audio ke sini untuk memulai</h2>
-                <p>Mendukung MP3, WAV, FLAC, M4A, OGG, atau MP4 (hingga 150 MB). Semua pemisahan diproses secara lokal dengan AI HTDemucs.</p>
+                <h2>Pilih atau seret file audio untuk memulai</h2>
+                <p>Mendukung WAV, FLAC, MP3, M4A, OGG, atau MP4 hingga 150 MB. Seluruh pemisahan diproses secara lokal dengan Mel-Band RoFormer dan HTDemucs.</p>
                 <div class="dropzone-actions">
                   <label for="audioFileInput" class="btn btn-primary" id="btnDropBrowse" role="button" tabindex="0">Pilih File Audio</label>
                   <button type="button" class="btn btn-secondary" id="btnDropDemo">Coba Demo 16 Detik (Am · 120 BPM)</button>
@@ -172,7 +172,7 @@
           </div>
 
           <button type="button" class="btn btn-amber" id="btnSeparate" disabled>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             Separate Stems
           </button>
         </div>

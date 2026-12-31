@@ -1,38 +1,46 @@
 /* StemLab RX — Hardware-Inspired Pro Audio Studio Design System */
 
 :root {
-  --bg-chassis: hsl(216 15% 8.5%);
-  --bg-rack: hsl(216 13% 12%);
-  --bg-panel: hsl(216 13% 14.5%);
-  --bg-well: hsl(218 18% 7%);
-  --bg-elevated: hsl(216 12% 18%);
+  /* Unslop Graphite neutral ramp (consistent with StemLab RX SaaS) */
+  --bg-chassis: #141415;
+  --bg-rack: #19191b;
+  --bg-panel: #19191b;
+  --bg-well: #0f0f10;
+  --bg-elevated: #232325;
 
-  --border-hairline: hsl(216 12% 20%);
-  --border-subtle: hsl(216 12% 16%);
-  --bevel-top: rgba(255, 255, 255, 0.045);
+  --border-hairline: rgba(237, 237, 237, 0.08);
+  --border-subtle: rgba(237, 237, 237, 0.06);
+  --bevel-top: rgba(255, 255, 255, 0.08);
 
-  --text-primary: hsl(214 20% 92%);
-  --text-secondary: hsl(215 12% 64%);
-  --text-muted: hsl(215 10% 45%);
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #85858b;
 
-  --accent-amber: hsl(37 92% 55%);
-  --accent-amber-hover: hsl(37 96% 62%);
-  --accent-amber-dim: hsla(37, 92%, 55%, 0.16);
+  /* Single warm analog VU-meter amber accent */
+  --accent-amber: #e59a3c;
+  --accent-amber-hover: #eeaa52;
+  --accent-amber-dim: rgba(229, 154, 60, 0.14);
 
-  --accent-cyan: hsl(196 82% 54%);
-  --accent-cyan-dim: hsla(196, 82%, 54%, 0.18);
+  --accent-cyan: #ededed;
+  --accent-cyan-dim: rgba(237, 237, 237, 0.1);
 
-  --signal-green: hsl(148 64% 46%);
-  --signal-yellow: hsl(44 92% 56%);
-  --signal-red: hsl(4 78% 56%);
-  --signal-red-dim: hsla(4, 78%, 56%, 0.18);
+  --signal-green: #4cc38a;
+  --signal-yellow: #e59a3c;
+  --signal-red: #e5484d;
+  --signal-red-dim: rgba(229, 72, 77, 0.16);
 
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
 }
 
 *,
@@ -85,42 +93,40 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, hsl(216 13% 14%) 0%, hsl(216 13% 11.5%) 100%);
+  padding: 12px 16px;
+  background: var(--bg-rack);
   border: 1px solid var(--border-hairline);
-  border-top-color: rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
 .brand-mark {
   display: flex;
   align-items: flex-end;
-  gap: 2.5px;
-  height: 22px;
-  padding: 3px 5px;
+  gap: 2px;
+  height: 20px;
+  padding: 2px 4px;
   background: var(--bg-well);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
 }
 
 .brand-mark span {
   display: block;
   width: 3px;
   border-radius: 1px;
-  background: var(--accent-cyan);
+  background: var(--text-primary);
 }
 .brand-mark span:nth-child(1) { height: 7px; }
 .brand-mark span:nth-child(2) { height: 14px; background: var(--accent-amber); }
-.brand-mark span:nth-child(3) { height: 11px; }
-.brand-mark span:nth-child(4) { height: 15px; background: var(--accent-amber); }
+.brand-mark span:nth-child(3) { height: 10px; }
+.brand-mark span:nth-child(4) { height: 15px; }
 
 .brand-text {
   display: flex;
@@ -130,18 +136,17 @@ body {
 
 .brand-text h1 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-primary);
 }
 
 .brand-subtitle {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-muted);
   padding-left: 8px;
   border-left: 1px solid var(--border-hairline);
 }
@@ -151,11 +156,10 @@ body {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 5px 12px;
+  padding: 6px 12px;
   background: var(--bg-well);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 .track-name {
@@ -169,7 +173,8 @@ body {
 
 .track-specs {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -186,22 +191,23 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 7px 13px;
-  border-radius: var(--radius-sm);
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
   font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease, opacity 0.14s ease;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease), opacity 140ms var(--ease);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -210,12 +216,13 @@ body {
 }
 
 .btn-primary {
-  background: hsl(196 76% 42%);
-  color: #06131a;
-  border-color: hsl(196 82% 52%);
+  background: var(--text-primary);
+  color: #141415;
+  border-color: var(--text-primary);
 }
 .btn-primary:hover:not(:disabled) {
-  background: hsl(196 84% 50%);
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 .btn-amber {
